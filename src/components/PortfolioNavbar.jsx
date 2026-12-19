@@ -10,7 +10,7 @@ const links = [
   ['contact', 'Contact', '/contact'],
 ]
 
-function PortfolioNavbar({ theme, onThemeChange }) {
+function PortfolioNavbar({ theme, onThemeChange, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const currentPath = window.location.pathname
   const closeMenu = () => setMenuOpen(false)
@@ -53,6 +53,16 @@ function PortfolioNavbar({ theme, onThemeChange }) {
             {label}
           </a>
         ))}
+        <a
+          href="/auth"
+          onClick={(event) => {
+            event.preventDefault()
+            closeMenu()
+            onLogout()
+          }}
+        >
+          Log out
+        </a>
       </nav>
 
       <a className="get-in-touch" href="/contact" onClick={(event) => navigate(event, '/contact')}>

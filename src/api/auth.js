@@ -21,6 +21,13 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (
+      (response.status === 401 || response.status === 403) &&
+      path !== '/api/users/login' &&
+      path !== '/api/users/logout'
+    ) {
+      notifySessionExpired()
+    }
     const error = new Error(data.message || 'Request failed')
     error.status = response.status
     error.field = data.field
@@ -28,6 +35,10 @@ async function request(path, options = {}) {
   }
 
   return data
+}
+
+export function notifySessionExpired() {
+  window.dispatchEvent(new Event('auth:expired'))
 }
 
 export const authApi = {

@@ -1,12 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { authApi } from './api/auth'
 import { flushSync } from 'react-dom'
 import AuthPage from './components/AuthPage'
 import PortfolioHome from './components/PortfolioHome'
 import PortfolioNavbar from './components/PortfolioNavbar'
 import PortfolioSubpage from './components/PortfolioSubpage'
+import ProtectedRoute from './components/ProtectedRoute'
 import './styles/PortfolioHome.css'
 
-function PublicLayout({ children, subpage = false }) {
+const protectedPaths = new Set([
+  '/portfolio',
+  '/dashboard',
+  '/skills',
+  '/projects',
+  '/experience',
+  '/certifications',
+  '/resume',
+  '/contact',
+])
+
+function LoadingState() {
+  return <main role="status" aria-live="polite">Verifying your session…</main>
+}
+
+function PublicLayout({ children, onLogout, subpage = false }) {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('portfolio-dashboard-theme') || 'light',
   )
@@ -55,7 +72,7 @@ function PublicLayout({ children, subpage = false }) {
 
   return (
     <div className={`portfolio-page${subpage ? ' subpage' : ''}`} data-theme={theme}>
-      <PortfolioNavbar theme={theme} onThemeChange={changeTheme} />
+      <PortfolioNavbar theme={theme} onThemeChange={changeTheme} onLogout={onLogout} />
       {children}
     </div>
   )
@@ -63,14 +80,111 @@ function PublicLayout({ children, subpage = false }) {
 
 function App() {
   const [path, setPath] = useState(window.location.pathname)
+  const [authStatus, setAuthStatus] = useState('checking')
+  const [authError, setAuthError] = useState('')
+  const [logoutError, setLogoutError] = useState('')
+  const isProtectedPath = protectedPaths.has(path)
 
-  useEffect(() => {
-    const updatePath = () => setPath(window.location.pathname)
-    window.addEventListener('popstate', updatePath)
-    return () => window.removeEventListener('popstate', updatePath)
+  const navigate = useCallback((nextPath, { replace = false } = {}) => {
+    const method = replace ? 'replaceState' : 'pushState'
+    window.history[method]({}, '', nextPath)
+    setPath(nextPath)
   }, [])
 
-  const isPortfolioRoute = ['/portfolio', '/dashboard'].includes(path)
+  const verifySession = useCallback(async () => {
+    try {
+      await authApi.profile()
+      setAuthStatus('authenticated')
+      setAuthError('')
+      if (!protectedPaths.has(window.location.pathname)) {
+        navigate('/dashboard', { replace: true })
+      }
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        setAuthStatus('unauthenticated')
+        return
+      }
+      setAuthError(error.message || 'Unable to verify your session.')
+      setAuthStatus('error')
+    }
+  }, [navigate])
+
+  useEffect(() => {
+    void verifySession()
+  }, [verifySession])
+
+  useEffect(() => {
+    const updatePath = () => {
+      const nextPath = window.location.pathname
+      if (authStatus === 'authenticated' && !protectedPaths.has(nextPath)) {
+        navigate('/dashboard', { replace: true })
+        return
+      }
+      setPath(nextPath)
+    }
+    window.addEventListener('popstate', updatePath)
+    return () => window.removeEventListener('popstate', updatePath)
+  }, [authStatus, navigate])
+
+  useEffect(() => {
+    const handleLogin = () => {
+      setLogoutError('')
+      setAuthStatus('checking')
+      void verifySession()
+    }
+    const handleExpiredSession = () => {
+      setAuthStatus('unauthenticated')
+      setAuthError('')
+    }
+
+    window.addEventListener('auth:login', handleLogin)
+    window.addEventListener('auth:expired', handleExpiredSession)
+    return () => {
+      window.removeEventListener('auth:login', handleLogin)
+      window.removeEventListener('auth:expired', handleExpiredSession)
+    }
+  }, [navigate, verifySession])
+
+  const logout = async () => {
+    setLogoutError('')
+    try {
+      await authApi.logout()
+    } catch (error) {
+      setLogoutError(error.message || 'Unable to contact the logout service.')
+    } finally {
+      setAuthStatus('unauthenticated')
+      navigate('/auth', { replace: true })
+    }
+  }
+
+  if (authStatus === 'checking') return <LoadingState />
+  if (authStatus === 'error') {
+    return (
+      <main role="alert">
+        <p>Unable to verify your session: {authError}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setAuthStatus('checking')
+            void verifySession()
+          }}
+        >
+          Try again
+        </button>
+      </main>
+    )
+  }
+
+  if (authStatus === 'authenticated' && !isProtectedPath) return <LoadingState />
+  if (!isProtectedPath) {
+    return (
+      <>
+        {logoutError && <p role="alert">{logoutError}</p>}
+        <AuthPage />
+      </>
+    )
+  }
+
   const subpageTitles = {
     '/skills': 'Skills',
     '/projects': 'Projects',
@@ -80,21 +194,20 @@ function App() {
     '/contact': 'Contact',
   }
 
-  if (isPortfolioRoute) {
-    return (
-      <PublicLayout>
-        <PortfolioHome />
+  return (
+    <ProtectedRoute
+      authenticated={authStatus === 'authenticated'}
+      navigate={navigate}
+    >
+      <PublicLayout onLogout={logout} subpage={Boolean(subpageTitles[path])}>
+        {subpageTitles[path] ? (
+          <PortfolioSubpage title={subpageTitles[path]} />
+        ) : (
+          <PortfolioHome />
+        )}
       </PublicLayout>
-    )
-  }
-  if (subpageTitles[path]) {
-    return (
-      <PublicLayout subpage>
-        <PortfolioSubpage title={subpageTitles[path]} />
-      </PublicLayout>
-    )
-  }
-  return <AuthPage />
+    </ProtectedRoute>
+  )
 }
 
 export default App

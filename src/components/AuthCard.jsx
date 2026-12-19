@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { authApi } from '../api/auth'
+import GoogleSignInButton from './GoogleSignInButton'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
@@ -78,6 +79,12 @@ function AuthCard({ mode, resetToken, switchMode }) {
     setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
   }
 
+  const handleGoogleCredential = async (credential) => {
+    setNotice('')
+    await authApi.google(credential)
+    window.dispatchEvent(new Event('auth:login'))
+  }
+
   const submit = async (event) => {
     event.preventDefault()
     const nextErrors = validate(mode, values)
@@ -89,7 +96,7 @@ function AuthCard({ mode, resetToken, switchMode }) {
     try {
       if (mode === 'signin') {
         await authApi.login({ email: values.email, password: values.password, remember: values.remember })
-        window.location.assign('/dashboard')
+        window.dispatchEvent(new Event('auth:login'))
         return
       }
       if (mode === 'signup') {
@@ -191,10 +198,12 @@ function AuthCard({ mode, resetToken, switchMode }) {
         <>
           <div className="divider"><span>or</span></div>
           {mode === 'signin' && (
-            <button className="guest-button" type="button" onClick={() => window.location.assign('/dashboard')}>
-              <span className="guest-icon" aria-hidden="true">♟</span>
-              Continue as Guest
-            </button>
+            <GoogleSignInButton
+              disabled={loading}
+              onCredential={handleGoogleCredential}
+              onError={setNotice}
+              onLoadingChange={setLoading}
+            />
           )}
         </>
       )}
