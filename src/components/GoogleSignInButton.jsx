@@ -37,19 +37,40 @@ function loadGoogleIdentity() {
   return googleScriptPromise
 }
 
-function handleGoogleCredential(response) {
+function finishSignIn(flow, errorMessage) {
+  if (activeSignIn !== flow || !flow.processing) return
+
+  flow.processing = false
+  flow.setLoading(false)
+  flow.onLoadingChange(false)
+
+  if (errorMessage) {
+    flow.started = false
+    flow.onError(errorMessage)
+  } else {
+    flow.submitted = true
+  }
+}
+
+function handleGoogleCredential(credentialResponse) {
   const flow = activeSignIn
-  if (!flow || flow.processing) return
-  if (!response?.credential) {
-    flow.finish('Google did not return a sign-in credential. Please try again.')
+  if (!flow || !flow.started || flow.processing || flow.submitted) return
+
+  const credential = credentialResponse?.credential
+  if (!credential) {
+    flow.started = false
+    flow.onError('Google did not return a sign-in credential. Please try again.')
     return
   }
 
   flow.processing = true
-  Promise.resolve(flow.onCredential(response.credential))
-    .then(() => flow.finish())
+  flow.setLoading(true)
+  flow.onLoadingChange(true)
+
+  Promise.resolve(flow.onCredential(credential))
+    .then(() => finishSignIn(flow))
     .catch((error) => {
-      flow.finish(error.message || 'Google sign-in failed. Please try again.')
+      finishSignIn(flow, error.message || 'Google sign-in failed. Please try again.')
     })
 }
 
@@ -65,21 +86,20 @@ function initializeGoogleIdentity(identity) {
     client_id: GOOGLE_CLIENT_ID,
     callback: handleGoogleCredential,
     auto_select: false,
-    cancel_on_tap_outside: true,
-    context: 'signin',
   })
   initializedClientId = GOOGLE_CLIENT_ID
 }
 
 function GoogleSignInButton({ disabled, onCredential, onError, onLoadingChange }) {
-  const [loading, setLoading] = useState(false)
   const [ready, setReady] = useState(false)
-  const [setupError, setSetupError] = useState('')
-  const busyRef = useRef(false)
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const containerRef = useRef(null)
   const ownerRef = useRef({})
   const onCredentialRef = useRef(onCredential)
   const onErrorRef = useRef(onError)
   const onLoadingChangeRef = useRef(onLoadingChange)
+  const setLoadingRef = useRef(setLoading)
 
   useEffect(() => {
     onCredentialRef.current = onCredential
@@ -89,113 +109,123 @@ function GoogleSignInButton({ disabled, onCredential, onError, onLoadingChange }
 
   useEffect(() => {
     const owner = ownerRef.current
+    const container = containerRef.current
     let effectActive = true
+    let resizeObserver
+    let renderedWidth = 0
 
-    if (GOOGLE_CLIENT_ID) {
+    if (!GOOGLE_CLIENT_ID) {
+      const message = 'Google sign-in is not configured for this application.'
+      onErrorRef.current(message)
+    } else {
       loadGoogleIdentity()
         .then((identity) => {
           if (!effectActive) return
           initializeGoogleIdentity(identity)
-          setReady(true)
+
+          if (activeSignIn && activeSignIn.owner !== owner) {
+            throw new Error('Another Google sign-in is already active.')
+          }
+
+          const flow = {
+            owner,
+            started: false,
+            processing: false,
+            submitted: false,
+            onCredential: (credential) => onCredentialRef.current(credential),
+            onError: (message) => onErrorRef.current(message),
+            onLoadingChange: (value) => onLoadingChangeRef.current(value),
+            setLoading: (value) => setLoadingRef.current(value),
+          }
+          activeSignIn = flow
+
+          const renderButton = () => {
+            if (!container || !effectActive) return
+
+            const width = Math.min(
+              400,
+              Math.floor(container.getBoundingClientRect().width),
+            )
+            if (!width || width === renderedWidth) return
+
+            container.replaceChildren()
+            identity.renderButton(container, {
+              type: 'standard',
+              theme: 'outline',
+              size: 'large',
+              text: 'continue_with',
+              shape: 'rectangular',
+              logo_alignment: 'left',
+              width,
+              click_listener: () => {
+                if (flow.processing || flow.submitted) return
+                flow.started = true
+                flow.onError('')
+              },
+            })
+            renderedWidth = width
+            setReady(true)
+          }
+
+          renderButton()
+          if (window.ResizeObserver) {
+            resizeObserver = new ResizeObserver(renderButton)
+            if (container) resizeObserver.observe(container)
+          }
         })
         .catch((error) => {
           if (!effectActive) return
           const message = error.message || 'Google sign-in failed to initialize.'
-          setSetupError(message)
+          setLoadError(message)
           onErrorRef.current(message)
         })
     }
 
     return () => {
       effectActive = false
-      if (activeSignIn?.owner === owner) {
-        activeSignIn = undefined
-        window.google?.accounts?.id?.cancel()
-      }
-      if (busyRef.current) {
-        busyRef.current = false
-        onLoadingChangeRef.current(false)
-      }
+      resizeObserver?.disconnect()
+      if (activeSignIn?.owner === owner) activeSignIn = undefined
+      container?.replaceChildren()
     }
   }, [])
 
-  const finishSignIn = (errorMessage) => {
-    const flow = activeSignIn
-    if (!flow || flow.owner !== ownerRef.current) return
-    activeSignIn = undefined
-    busyRef.current = false
-    setLoading(false)
-    onLoadingChangeRef.current(false)
-    if (errorMessage) onErrorRef.current(errorMessage)
-  }
-
-  const startSignIn = () => {
-    if (disabled || busyRef.current) return
-    if (!GOOGLE_CLIENT_ID) {
-      onErrorRef.current('Google sign-in is not configured for this application.')
-      return
-    }
-    if (!ready) {
-      onErrorRef.current(setupError || 'Google sign-in is still loading. Please try again.')
-      return
-    }
-
-    busyRef.current = true
-    setLoading(true)
-    onLoadingChangeRef.current(true)
-
-    try {
-      const identity = window.google?.accounts?.id
-      if (!identity) throw new Error('Google sign-in is unavailable. Please try again.')
-
-      activeSignIn = {
-        owner: ownerRef.current,
-        processing: false,
-        onCredential: (credential) => onCredentialRef.current(credential),
-        finish: finishSignIn,
-      }
-
-      identity.prompt((notification) => {
-        if (notification.isNotDisplayed()) {
-          finishSignIn('Google sign-in is unavailable in this browser. Please try again.')
-        } else if (notification.isSkippedMoment()) {
-          finishSignIn('Google sign-in was cancelled.')
-        } else if (
-          notification.isDismissedMoment() &&
-          notification.getDismissedReason() !== 'credential_returned'
-        ) {
-          finishSignIn('Google sign-in was cancelled.')
-        }
-      })
-    } catch (error) {
-      if (activeSignIn?.owner === ownerRef.current) {
-        finishSignIn(error.message || 'Google sign-in failed. Please try again.')
-      } else if (busyRef.current) {
-        busyRef.current = false
-        setLoading(false)
-        onLoadingChangeRef.current(false)
-        onErrorRef.current(error.message || 'Google sign-in failed. Please try again.')
-      }
-    }
-  }
+  useEffect(() => {
+    setLoadingRef.current = setLoading
+  }, [setLoading])
 
   return (
-    <button
-      className="guest-button"
-      type="button"
-      onClick={startSignIn}
-      disabled={disabled || loading || (Boolean(GOOGLE_CLIENT_ID) && !ready)}
-      aria-busy={loading || (Boolean(GOOGLE_CLIENT_ID) && !ready)}
-    >
-      <span className="guest-icon" aria-hidden="true">G</span>
-      {loading
-        ? 'Connecting to Google…'
-        : ready
-          ? 'Continue with Google'
-          : !GOOGLE_CLIENT_ID || setupError
+    <div className="google-signin-area">
+      <div
+        className="google-signin-widget"
+        ref={containerRef}
+        aria-hidden={!ready}
+        aria-busy={loading}
+        aria-disabled={disabled || loading}
+        style={{
+          visibility: ready ? 'visible' : 'hidden',
+          opacity: disabled || loading ? 0.65 : 1,
+          pointerEvents: disabled || loading ? 'none' : 'auto',
+        }}
+      />
+      {!ready && (
+        <button
+          className="guest-button google-signin-placeholder"
+          type="button"
+          disabled
+          aria-busy="true"
+        >
+          <span className="guest-icon" aria-hidden="true">G</span>
+          {!GOOGLE_CLIENT_ID || loadError
             ? 'Google sign-in unavailable'
             : 'Loading Google sign-in…'}
-    </button>
+        </button>
+      )}
+      {loading && (
+        <span className="google-signin-status" role="status">
+          Signing in with Google…
+        </span>
+      )}
+    </div>
   )
 }
 

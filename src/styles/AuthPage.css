@@ -436,6 +436,26 @@
   color: var(--accent);
   font-size: 15px;
 }
+.google-signin-area {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+}
+.google-signin-widget {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+}
+.google-signin-placeholder { position: absolute; inset: 0; }
+.google-signin-status {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
 .auth-switch { margin-top: 14px; color: var(--muted); font-size: 12px; }
 .auth-switch button { margin-left: 4px; font-weight: 700; }
 .auth-notice {
@@ -503,6 +523,7 @@
   .auth-card h2 { font-size: 30px; }
   .field input { height: 56px; }
   .primary-button, .guest-button { height: 56px; }
+  .google-signin-area, .google-signin-widget { min-height: 56px; }
   .auth-footer { padding-bottom: 18px; }
 }
 
@@ -524,6 +545,7 @@
   .password-toggle { top: 10px; }
   .form-options { margin: 11px 2px 13px; }
   .primary-button, .guest-button { height: 48px; }
+  .google-signin-area, .google-signin-widget { min-height: 48px; }
   .divider { margin: 11px 0 9px; }
   .auth-switch { margin-top: 10px; }
   .auth-footer { padding-bottom: 12px; }
