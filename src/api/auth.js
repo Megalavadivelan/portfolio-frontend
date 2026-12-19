@@ -52,11 +52,6 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  google: (credential) =>
-    request('/api/users/google', {
-      method: 'POST',
-      body: JSON.stringify({ credential }),
-    }),
   profile: () => request('/api/users/profile'),
   logout: () =>
     request('/api/users/logout', {

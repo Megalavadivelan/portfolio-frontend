@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { authApi } from '../api/auth'
-import GoogleSignInButton from './GoogleSignInButton'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
@@ -77,12 +76,6 @@ function AuthCard({ mode, resetToken, switchMode }) {
   const update = (event) => {
     const { name, value, checked, type } = event.target
     setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
-  }
-
-  const handleGoogleCredential = async (credential) => {
-    setNotice('')
-    await authApi.google(credential)
-    window.dispatchEvent(new Event('auth:login'))
   }
 
   const submit = async (event) => {
@@ -193,20 +186,6 @@ function AuthCard({ mode, resetToken, switchMode }) {
       </form>
 
       {notice && <div className={`auth-notice ${notice.includes('success') || notice.includes('sent') || notice.includes('created') || notice.includes('updated') ? 'success' : ''}`} role="status">{notice}</div>}
-
-      {['signin', 'signup'].includes(mode) && (
-        <>
-          <div className="divider"><span>or</span></div>
-          {mode === 'signin' && (
-            <GoogleSignInButton
-              disabled={loading}
-              onCredential={handleGoogleCredential}
-              onError={setNotice}
-              onLoadingChange={setLoading}
-            />
-          )}
-        </>
-      )}
 
       <div className="auth-switch">
         {mode === 'signin' && <>Don&apos;t have an account? <button type="button" onClick={() => switchMode('signup')}>Sign Up</button></>}

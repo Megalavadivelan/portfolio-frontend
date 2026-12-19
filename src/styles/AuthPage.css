@@ -393,8 +393,7 @@
 }
 .terms-row { margin: 16px 2px 18px; font-size: 12px; text-align: left; }
 
-.primary-button,
-.guest-button {
+.primary-button {
   width: 100%;
   height: 52px;
   border: 0;
@@ -414,48 +413,10 @@
   box-shadow: 0 12px 26px rgba(44, 91, 230, .28);
 }
 .auth-shell[data-theme='light'] .primary-button { background: linear-gradient(100deg, #0878ff, #12cadd); }
-.primary-button:hover:not(:disabled),
-.guest-button:hover { transform: translateY(-2px); }
+.primary-button:hover:not(:disabled) { transform: translateY(-2px); }
 .primary-button:disabled { cursor: wait; opacity: .7; }
 .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
 
-.divider { display: flex; align-items: center; gap: 13px; margin: 14px 0 12px; color: var(--muted); font-size: 12px; }
-.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--input-border); }
-.guest-button {
-  border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--text);
-}
-.guest-icon {
-  width: 23px;
-  height: 23px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(22, 136, 255, .16);
-  color: var(--accent);
-  font-size: 15px;
-}
-.google-signin-area {
-  position: relative;
-  width: 100%;
-  min-height: 52px;
-}
-.google-signin-widget {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 52px;
-}
-.google-signin-placeholder { position: absolute; inset: 0; }
-.google-signin-status {
-  display: block;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-}
 .auth-switch { margin-top: 14px; color: var(--muted); font-size: 12px; }
 .auth-switch button { margin-left: 4px; font-weight: 700; }
 .auth-notice {
@@ -522,8 +483,7 @@
   .auth-card { padding: 28px 20px 24px; border-radius: 24px; }
   .auth-card h2 { font-size: 30px; }
   .field input { height: 56px; }
-  .primary-button, .guest-button { height: 56px; }
-  .google-signin-area, .google-signin-widget { min-height: 56px; }
+  .primary-button { height: 56px; }
   .auth-footer { padding-bottom: 18px; }
 }
 
@@ -544,9 +504,7 @@
   .field-icon { top: 13px; }
   .password-toggle { top: 10px; }
   .form-options { margin: 11px 2px 13px; }
-  .primary-button, .guest-button { height: 48px; }
-  .google-signin-area, .google-signin-widget { min-height: 48px; }
-  .divider { margin: 11px 0 9px; }
+  .primary-button { height: 48px; }
   .auth-switch { margin-top: 10px; }
   .auth-footer { padding-bottom: 12px; }
 }
