@@ -8,8 +8,8 @@ const links = [
   ['skills', 'Skills', '/skills'],
   ['projects', 'Projects', '/projects'],
   ['experience', 'Experience', '/experience'],
-  ['certifications', 'Certificates', '/certifications'],
-  ['contact', 'Contacts', '/contact'],
+  ['certificates', 'Certificates', '/certificates'],
+  ['resume', 'Resume', '/resume'],
 ]
 
 function PortfolioNavbar({ theme, onThemeChange, onLogout }) {

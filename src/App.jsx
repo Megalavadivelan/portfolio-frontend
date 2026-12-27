@@ -248,7 +248,9 @@ function AppRoutes() {
           ['about', 'About'],
           ['education', 'Education'],
           ['certifications', 'Certifications'],
+          ['certificates', 'Certificates'],
           ['contact', 'Contact'],
+          ['contacts', 'Contact'],
           ['resume', 'Resume'],
         ].map(([path, title]) => (
           <Route
@@ -264,11 +266,11 @@ function AppRoutes() {
                   path === 'resume'
                 }
                 imageBackground={path === 'experience'}
-                certificatePage={path === 'certifications'}
+                certificatePage={path === 'certifications' || path === 'certificates'}
               >
                 {path === 'resume'
                   ? <ResumePage />
-                  : path === 'certifications'
+                  : path === 'certifications' || path === 'certificates'
                     ? <CertificatesPage />
                     : <PortfolioSubpage title={title} />}
               </PublicLayout>

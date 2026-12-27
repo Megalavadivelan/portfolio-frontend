@@ -85,27 +85,34 @@ function AboutPage() {
         </svg>
       </div>
 
-      <header className="about-hero about-reveal">
-        <div className="about-hero-copy">
-          <p className="about-intro-label"><span aria-hidden="true">✦</span> KNOW MORE ABOUT ME</p>
-          <h1 id="about-title">About <span>Me</span></h1>
-          <p className="about-subtitle">Aspiring Software Engineer | AI &amp; Full-Stack Developer</p>
-          <div className="about-title-underline" aria-hidden="true" />
-          <p className="about-introduction">
-            I&apos;m Megala V, a passionate final-year B.Tech Computer Science and Engineering student,
-            focused on building innovative solutions and exploring modern technologies in Software
-            Development and Artificial Intelligence.
-          </p>
-          <a className="about-action" href="#about-journey">
-            Explore My Journey <span aria-hidden="true">↓</span>
-          </a>
-        </div>
+      <div className="about-hero-container">
+        <header className="about-hero about-reveal">
+          <div className="about-hero-copy">
+            <p className="about-intro-label"><span aria-hidden="true">✦</span> KNOW MORE ABOUT ME</p>
+            <h1 id="about-title">About <span>Me</span></h1>
+            <p className="about-subtitle">Aspiring Software Engineer | AI &amp; Full-Stack Developer</p>
+            <div className="about-title-underline" aria-hidden="true" />
+            <p className="about-introduction">
+              I&apos;m Megala V, a passionate final-year B.Tech Computer Science and Engineering student,
+              focused on building innovative solutions and exploring modern technologies in Software
+              Development and Artificial Intelligence.
+            </p>
+            <a className="about-action" href="#about-journey">
+              Explore My Journey <span aria-hidden="true">↓</span>
+            </a>
+          </div>
 
-        <div className="about-hero-art" aria-hidden="true">
-          <div className="about-photo-glow" aria-hidden="true" />
-          <img className="about-hero-illustration" src={aboutHeroIllustration} alt="" />
-        </div>
-      </header>
+          <div
+            className="about-hero-art"
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${aboutHeroIllustration})` }}
+          >
+            <span className="about-hero-pill about-hero-pill-cse">B.Tech CSE • 8.35 CGPA</span>
+            <span className="about-hero-pill about-hero-pill-ai">AI &amp; Full-Stack</span>
+            <span className="about-hero-pill about-hero-pill-stack">React &amp; Python</span>
+          </div>
+        </header>
+      </div>
 
       <section className="about-who about-reveal" aria-labelledby="about-who-title">
         <div className="about-who-copy">
