@@ -33,7 +33,14 @@ function SessionError({ message, onRetry }) {
   )
 }
 
-function PublicLayout({ children, onLogout, subpage = false, animatedBackground = false, imageBackground = false }) {
+function PublicLayout({
+  children,
+  onLogout,
+  subpage = false,
+  animatedBackground = false,
+  imageBackground = false,
+  certificatePage = false,
+}) {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('portfolio-dashboard-theme') || 'light',
   )
@@ -82,7 +89,7 @@ function PublicLayout({ children, onLogout, subpage = false, animatedBackground 
 
   return (
     <div
-      className={`portfolio-page${subpage ? ' subpage' : ''}${animatedBackground ? ' animated-subpage-background' : ''}${imageBackground ? ' image-background' : ''}`}
+      className={`portfolio-page${subpage ? ' subpage' : ''}${animatedBackground ? ' animated-subpage-background' : ''}${imageBackground ? ' image-background' : ''}${certificatePage ? ' certificate-page' : ''}`}
       data-theme={theme}
     >
       <PortfolioNavbar theme={theme} onThemeChange={changeTheme} onLogout={onLogout} />
@@ -254,10 +261,10 @@ function AppRoutes() {
                 animatedBackground={
                   path === 'experience' ||
                   path === 'about' ||
-                  path === 'resume' ||
-                  path === 'certifications'
+                  path === 'resume'
                 }
                 imageBackground={path === 'experience'}
+                certificatePage={path === 'certifications'}
               >
                 {path === 'resume'
                   ? <ResumePage />

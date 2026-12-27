@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { getCertificateFileUrl, getCertificates } from '../api/certificates'
 import './CertificatesPage.css'
 
@@ -86,10 +85,14 @@ function CertificatesPage() {
     <main className="certificates-page">
       <section className="certificates-hero" aria-labelledby="certificates-title">
         <div className="certificates-heading">
-          <span className="certificates-badge"><span aria-hidden="true">★</span> Learning milestones</span>
-          <h1 id="certificates-title">My <span>Certificates</span></h1>
-          <p>A showcase of my certifications and achievements</p>
-          <i aria-hidden="true" />
+          <div className="certificate-title-medal" aria-hidden="true">
+            <span>★</span>
+          </div>
+          <div className="certificate-title-copy">
+            <h1 id="certificates-title">My <span>Certificates</span></h1>
+            <p>A showcase of my certifications and achievements</p>
+            <i aria-hidden="true" />
+          </div>
         </div>
         <div className="certificates-hero-art" aria-hidden="true">
           <span className="certificate-diploma">▭<b>★</b></span>
@@ -143,8 +146,10 @@ function CertificatesPage() {
       </section>
 
       <aside className="certificates-footer">
-        <p><span aria-hidden="true">◉</span> Explore my portfolio for more learning milestones.</p>
-        <Link to="/certificates/manage">Manage Certificates <span aria-hidden="true">→</span></Link>
+        <p><span aria-hidden="true">◉</span> Explore my GitHub for more projects and contributions!</p>
+        <a href="https://github.com/Megalavadivelan" target="_blank" rel="noopener noreferrer">
+          Visit My GitHub <span aria-hidden="true">→</span>
+        </a>
       </aside>
 
       {selectedCertificate && (
