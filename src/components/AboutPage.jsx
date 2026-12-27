@@ -136,8 +136,8 @@ function AboutPage() {
               </linearGradient>
             </defs>
             <path className="about-code-arrow" d="M22 82 C82 42 106 70 126 92 M112 80 L128 93 L107 98" />
-            <rect x="104" y="36" width="354" height="220" rx="18" fill="url(#about-screen)" stroke="url(#about-screen-edge)" strokeWidth="4" />
-            <path d="M83 267 H480 L451 289 H107 Z" fill="#111b55" stroke="#438fff" strokeWidth="3" />
+            <rect className="about-code-screen" x="104" y="36" width="354" height="220" rx="18" fill="url(#about-screen)" stroke="url(#about-screen-edge)" strokeWidth="4" />
+            <path className="about-code-base" d="M83 267 H480 L451 289 H107 Z" fill="#111b55" stroke="#438fff" strokeWidth="3" />
             <circle cx="126" cy="59" r="4" fill="#41e7ff" />
             <circle cx="143" cy="59" r="4" fill="#4f9cff" />
             <circle cx="160" cy="59" r="4" fill="#a665ff" />
@@ -156,8 +156,8 @@ function AboutPage() {
           <svg viewBox="0 0 460 330">
             <path className="about-journey-trail" d="M60 255 C115 180 196 285 275 205 S356 113 400 95" />
             <path d="M65 251 L77 237 L85 260 Z" fill="#47dfff" />
-            <rect x="65" y="159" width="254" height="151" rx="13" fill="#0b194c" stroke="#3278ff" strokeWidth="3" transform="rotate(-7 192 235)" />
-            <rect x="82" y="175" width="220" height="113" rx="7" fill="#061337" transform="rotate(-7 192 235)" />
+            <rect className="about-journey-screen" x="65" y="159" width="254" height="151" rx="13" fill="#0b194c" stroke="#3278ff" strokeWidth="3" transform="rotate(-7 192 235)" />
+            <rect className="about-journey-screen-inner" x="82" y="175" width="220" height="113" rx="7" fill="#061337" transform="rotate(-7 192 235)" />
             <path className="about-code-line about-line-purple" d="M111 204 L155 198 M105 224 L197 213 M116 245 L177 238 M107 264 L226 250" />
             <path className="about-code-line about-line-cyan" d="M166 198 L204 194 M207 212 L256 207 M183 237 L244 231 M231 250 L272 246" />
             <path d="M328 89 C336 68 359 57 376 70 L390 84 L376 102 L355 105 L340 122 L326 114 L332 101 Z" fill="#792cff" stroke="#b57aff" strokeWidth="3" />

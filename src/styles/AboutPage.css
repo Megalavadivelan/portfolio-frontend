@@ -22,6 +22,16 @@
   color: var(--about-text);
 }
 
+.portfolio-page[data-theme='light'] .about-page {
+  --about-text: #10274b;
+  --about-muted: #607695;
+  --about-cyan: #0878ff;
+  --about-blue: #0878ff;
+  --about-purple: #7657f6;
+  --about-line: rgba(68, 143, 226, .22);
+  --about-ring-center: #fff;
+}
+
 .portfolio-page main.about-page {
   padding-top: 68px;
 }
@@ -41,6 +51,24 @@
     radial-gradient(ellipse at 94% 30%, rgba(0, 162, 255, .18), transparent 27%),
     radial-gradient(ellipse at 52% 86%, rgba(30, 83, 226, .15), transparent 37%),
     linear-gradient(155deg, #061039, #030a28 55%, #080d35);
+}
+
+.portfolio-page[data-theme='light'] .about-backdrop {
+  background:
+    radial-gradient(ellipse at 4% 4%, rgba(104, 87, 246, .15), transparent 24%),
+    radial-gradient(ellipse at 94% 30%, rgba(0, 174, 255, .14), transparent 28%),
+    radial-gradient(ellipse at 52% 86%, rgba(42, 120, 255, .11), transparent 37%),
+    linear-gradient(155deg, #edf8ff, #f7fcff 55%, #e8f3ff);
+}
+
+.portfolio-page[data-theme='light'] .about-backdrop::before,
+.portfolio-page[data-theme='light'] .about-backdrop::after {
+  border-color: rgba(46, 150, 255, .18);
+}
+
+.portfolio-page[data-theme='light'] .about-backdrop-glow {
+  opacity: .42;
+  background-image: radial-gradient(rgba(39, 126, 226, .35) 1px, transparent 1.5px);
 }
 
 .about-backdrop::before,
@@ -318,6 +346,26 @@
   filter: drop-shadow(0 15px 22px rgba(17, 70, 192, .2));
 }
 
+.portfolio-page[data-theme='light'] .about-code-screen {
+  fill: #dff4ff;
+}
+
+.portfolio-page[data-theme='light'] .about-code-base {
+  fill: #eef8ff;
+}
+
+.portfolio-page[data-theme='light'] .about-code-scene #about-screen stop:first-child {
+  stop-color: #dff4ff;
+}
+
+.portfolio-page[data-theme='light'] .about-code-scene #about-screen stop:last-child {
+  stop-color: #e7e6ff;
+}
+
+.portfolio-page[data-theme='light'] .about-code-logo {
+  fill: #1765d8;
+}
+
 .about-code-scene svg,
 .about-journey-art svg {
   width: 100%;
@@ -365,6 +413,14 @@
   position: relative;
   width: min(100%, 470px);
   animation: about-art-float 6s ease-in-out infinite alternate;
+}
+
+.portfolio-page[data-theme='light'] .about-journey-screen {
+  fill: #dff4ff;
+}
+
+.portfolio-page[data-theme='light'] .about-journey-screen-inner {
+  fill: #f7fcff;
 }
 
 .about-journey-orbit {
@@ -503,6 +559,10 @@
   box-shadow: 0 0 12px rgba(19, 191, 255, .75);
 }
 
+.portfolio-page[data-theme='light'] .about-timeline-dot {
+  background: #fff;
+}
+
 .about-education-years {
   color: #31c7f1;
   font-size: 12px;
@@ -610,6 +670,13 @@
     radial-gradient(ellipse at 10% 50%, rgba(54, 90, 244, .2), transparent 50%),
     rgba(7, 20, 58, .76);
   box-shadow: 0 0 28px rgba(41, 128, 255, .18), inset 0 0 24px rgba(42, 115, 255, .08);
+}
+
+.portfolio-page[data-theme='light'] .about-connect {
+  background:
+    radial-gradient(ellipse at 10% 50%, rgba(54, 90, 244, .12), transparent 50%),
+    rgba(255, 255, 255, .78);
+  box-shadow: 0 12px 35px rgba(46, 111, 167, .12), inset 0 0 24px rgba(42, 115, 255, .06);
 }
 
 .about-connect-icon {
