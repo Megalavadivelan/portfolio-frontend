@@ -1,35 +1,27 @@
 import { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 
 const links = [
   ['home', 'Home', '/dashboard'],
+  ['about', 'About', '/about'],
+  ['education', 'Education', '/education'],
   ['skills', 'Skills', '/skills'],
   ['projects', 'Projects', '/projects'],
   ['experience', 'Experience', '/experience'],
-  ['certifications', 'Certifications', '/certifications'],
-  ['resume', 'Resume', '/resume'],
-  ['contact', 'Contact', '/contact'],
+  ['certifications', 'Certificates', '/certifications'],
+  ['contact', 'Contacts', '/contact'],
 ]
 
 function PortfolioNavbar({ theme, onThemeChange, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const currentPath = window.location.pathname
   const closeMenu = () => setMenuOpen(false)
-  const navigate = (event, href) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    closeMenu()
-    if (window.location.pathname !== href) {
-      window.history.pushState({}, '', href)
-      window.dispatchEvent(new PopStateEvent('popstate'))
-    }
-  }
 
   return (
     <header className="portfolio-navbar">
-      <a className="portfolio-logo" href="/dashboard" onClick={(event) => navigate(event, '/dashboard')}>
-        <span className="portfolio-logo-mark">M</span>
+      <Link className="portfolio-logo" to="/dashboard" onClick={closeMenu}>
+        <img className="portfolio-logo-mark" src="/images/mv-logo.png" alt="" aria-hidden="true" />
         <span>Megala <b>V</b></span>
-      </a>
+      </Link>
 
       <button
         className={`nav-menu-toggle ${menuOpen ? 'open' : ''}`}
@@ -43,31 +35,30 @@ function PortfolioNavbar({ theme, onThemeChange, onLogout }) {
 
       <nav className={menuOpen ? 'open' : ''} aria-label="Portfolio navigation">
         {links.map(([id, label, href]) => (
-          <a
+          <NavLink
             key={id}
-            className={currentPath === href ? 'active' : ''}
-            href={href}
-            onClick={(event) => navigate(event, href)}
-            aria-current={currentPath === href ? 'page' : undefined}
+            className={({ isActive }) => (isActive ? 'active' : '')}
+            to={href}
+            onClick={closeMenu}
           >
             {label}
-          </a>
+          </NavLink>
         ))}
-        <a
-          href="/auth"
+        <Link
+          to="/auth"
           onClick={(event) => {
             event.preventDefault()
             closeMenu()
             onLogout()
           }}
         >
-          Log out
-        </a>
+          Logout
+        </Link>
       </nav>
 
-      <a className="get-in-touch" href="/contact" onClick={(event) => navigate(event, '/contact')}>
+      <Link className="get-in-touch" to="/contact" onClick={closeMenu}>
         Get in Touch <span>→</span>
-      </a>
+      </Link>
 
       <button
         className="portfolio-theme-toggle"

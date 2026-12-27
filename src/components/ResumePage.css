@@ -1,0 +1,122 @@
+.resume-page {
+  padding: 42px 0 64px;
+}
+
+.resume-heading {
+  max-width: 740px;
+  margin: 0 auto 24px;
+  text-align: center;
+}
+
+.resume-kicker {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.resume-heading h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(36px, 5vw, 54px);
+  letter-spacing: -2px;
+}
+
+.resume-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.resume-actions {
+  margin: 0 auto 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.resume-actions a {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.resume-actions a:hover {
+  transform: translateY(-2px);
+}
+
+.resume-download {
+  background: linear-gradient(100deg, var(--blue), #7657f6);
+  box-shadow: 0 12px 24px rgba(34, 123, 227, .24);
+  color: #fff;
+}
+
+.resume-open {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--blue);
+}
+
+.resume-viewer {
+  width: min(100%, 1000px);
+  height: min(78vh, 1050px);
+  min-height: 620px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow);
+}
+
+.resume-viewer iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .resume-page {
+    padding: 32px 0 40px;
+  }
+
+  .resume-heading {
+    margin-bottom: 20px;
+  }
+
+  .resume-heading h1 {
+    font-size: 38px;
+  }
+
+  .resume-heading p {
+    font-size: 14px;
+  }
+
+  .resume-actions {
+    gap: 9px;
+  }
+
+  .resume-actions a {
+    min-height: 42px;
+    padding: 0 15px;
+    font-size: 12px;
+  }
+
+  .resume-viewer {
+    height: 76svh;
+    min-height: 460px;
+    border-radius: 12px;
+  }
+}

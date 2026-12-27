@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
 import PortfolioContact from './PortfolioContact'
 import PortfolioProjects from './PortfolioProjects'
+import PortfolioExperience from './PortfolioExperience'
 import PortfolioSkills from './PortfolioSkills'
+import AboutPage from './AboutPage'
+import EducationPage from './EducationPage'
 
 function PortfolioSubpage({ title }) {
   const isContactPage = title === 'Contact'
@@ -17,6 +20,9 @@ function PortfolioSubpage({ title }) {
     >
       {title === 'Skills' && <PortfolioSkills />}
       {title === 'Projects' && <PortfolioProjects />}
+      {title === 'Experience' && <PortfolioExperience />}
+      {title === 'About' && <AboutPage />}
+      {title === 'Education' && <EducationPage />}
       {isContactPage && <PortfolioContact />}
     </div>
   )

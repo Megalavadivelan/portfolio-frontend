@@ -1,6 +1,13 @@
+import { Link } from 'react-router-dom'
+import ProjectCard from './ProjectCard'
+import useProjects from './useProjects'
+import SkillLogo from './SkillLogo'
+
 const skills = ['HTML', 'CSS', 'JS', 'Node JS', 'Express JS', 'React JS', 'Python', 'Git & GitHub']
 
 function PortfolioOverview() {
+  const { projects, status, error, retry } = useProjects()
+
   return (
     <section className="portfolio-overview" aria-label="Portfolio overview">
       <article className="overview-card overview-about reveal">
@@ -38,21 +45,27 @@ function PortfolioOverview() {
         <div className="overview-card-heading">
           <span>▣</span>
           <h2>My Projects</h2>
-          <a href="/projects">View All →</a>
+          <Link to="/projects">View All →</Link>
         </div>
-        <div className="overview-project-preview">
-          <div>
-            <span>Eventora</span>
-            <small>Project details pending</small>
-          </div>
-          <b>E</b>
+        <div className="overview-project-list">
+          {status === 'loading' && <p className="overview-project-message" role="status">Loading projects…</p>}
+          {status === 'error' && (
+            <div className="overview-project-message" role="alert">
+              <span>Unable to load projects: {error}</span>
+              <button type="button" onClick={retry}>Retry</button>
+            </div>
+          )}
+          {status === 'success' && projects.length === 0 && (
+            <p className="overview-project-message" role="status">No projects are available yet.</p>
+          )}
+          {status === 'success' && projects.map((project) => (
+            <ProjectCard compact project={project} key={project.id} />
+          ))}
         </div>
-        <div className="overview-dots"><i /><i /><i /></div>
       </article>
     </section>
   )
 }
 
 export default PortfolioOverview
-import SkillLogo from './SkillLogo'
 

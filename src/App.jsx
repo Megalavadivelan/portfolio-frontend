@@ -1,29 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { authApi } from './api/auth'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { flushSync } from 'react-dom'
+import { authApi } from './api/auth'
 import AuthPage from './components/AuthPage'
+import CertificatesAdminPage from './components/CertificatesAdminPage'
+import CertificatesPage from './components/CertificatesPage'
 import PortfolioHome from './components/PortfolioHome'
 import PortfolioNavbar from './components/PortfolioNavbar'
+import ResumePage from './components/ResumePage'
 import PortfolioSubpage from './components/PortfolioSubpage'
 import ProtectedRoute from './components/ProtectedRoute'
 import './styles/PortfolioHome.css'
+import './styles/PortfolioImageBackground.css'
 
-const protectedPaths = new Set([
-  '/portfolio',
-  '/dashboard',
-  '/skills',
-  '/projects',
-  '/experience',
-  '/certifications',
-  '/resume',
-  '/contact',
-])
-
-function LoadingState() {
-  return <main role="status" aria-live="polite">Verifying your session…</main>
+function isUserAuthPath(path) {
+  return ['/auth', '/signup', '/forgot-password'].includes(path) ||
+    path.startsWith('/reset-password/')
 }
 
-function PublicLayout({ children, onLogout, subpage = false }) {
+function LoadingState() {
+  return <main className="session-message" role="status" aria-live="polite">Verifying your session…</main>
+}
+
+function SessionError({ message, onRetry }) {
+  return (
+    <main className="session-message session-error" role="alert">
+      <p>Unable to verify your session: {message}</p>
+      <button type="button" onClick={onRetry}>
+        Try again
+      </button>
+    </main>
+  )
+}
+
+function PublicLayout({ children, onLogout, subpage = false, animatedBackground = false, imageBackground = false }) {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('portfolio-dashboard-theme') || 'light',
   )
@@ -71,60 +81,65 @@ function PublicLayout({ children, onLogout, subpage = false }) {
   }
 
   return (
-    <div className={`portfolio-page${subpage ? ' subpage' : ''}`} data-theme={theme}>
+    <div
+      className={`portfolio-page${subpage ? ' subpage' : ''}${animatedBackground ? ' animated-subpage-background' : ''}${imageBackground ? ' image-background' : ''}`}
+      data-theme={theme}
+    >
       <PortfolioNavbar theme={theme} onThemeChange={changeTheme} onLogout={onLogout} />
       {children}
     </div>
   )
 }
 
-function App() {
-  const [path, setPath] = useState(window.location.pathname)
+function LoginRoute({ status, error, logoutError, onRetry }) {
+  const location = useLocation()
+
+  if (status === 'checking') return <LoadingState />
+  if (status === 'error') return <SessionError message={error} onRetry={onRetry} />
+  if (status === 'authenticated') return <Navigate to="/dashboard" replace />
+
+  return <AuthPage logoutError={logoutError} key={location.pathname} />
+}
+
+function AppRoutes() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const locationRef = useRef(location)
+  const navigateRef = useRef(navigate)
   const [authStatus, setAuthStatus] = useState('checking')
   const [authError, setAuthError] = useState('')
   const [logoutError, setLogoutError] = useState('')
-  const isProtectedPath = protectedPaths.has(path)
 
-  const navigate = useCallback((nextPath, { replace = false } = {}) => {
-    const method = replace ? 'replaceState' : 'pushState'
-    window.history[method]({}, '', nextPath)
-    setPath(nextPath)
-  }, [])
+  useEffect(() => {
+    locationRef.current = location
+  }, [location])
+
+  useEffect(() => {
+    navigateRef.current = navigate
+  }, [navigate])
 
   const verifySession = useCallback(async () => {
     try {
       await authApi.profile()
       setAuthStatus('authenticated')
       setAuthError('')
-      if (!protectedPaths.has(window.location.pathname)) {
-        navigate('/dashboard', { replace: true })
+      if (isUserAuthPath(locationRef.current.pathname)) {
+        navigateRef.current('/dashboard', { replace: true })
       }
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         setAuthStatus('unauthenticated')
+        setAuthError('')
         return
       }
       setAuthError(error.message || 'Unable to verify your session.')
       setAuthStatus('error')
     }
-  }, [navigate])
+  }, [])
 
   useEffect(() => {
     void verifySession()
   }, [verifySession])
-
-  useEffect(() => {
-    const updatePath = () => {
-      const nextPath = window.location.pathname
-      if (authStatus === 'authenticated' && !protectedPaths.has(nextPath)) {
-        navigate('/dashboard', { replace: true })
-        return
-      }
-      setPath(nextPath)
-    }
-    window.addEventListener('popstate', updatePath)
-    return () => window.removeEventListener('popstate', updatePath)
-  }, [authStatus, navigate])
 
   useEffect(() => {
     const handleLogin = () => {
@@ -143,7 +158,7 @@ function App() {
       window.removeEventListener('auth:login', handleLogin)
       window.removeEventListener('auth:expired', handleExpiredSession)
     }
-  }, [navigate, verifySession])
+  }, [verifySession])
 
   const logout = async () => {
     setLogoutError('')
@@ -157,56 +172,113 @@ function App() {
     }
   }
 
-  if (authStatus === 'checking') return <LoadingState />
-  if (authStatus === 'error') {
-    return (
-      <main role="alert">
-        <p>Unable to verify your session: {authError}</p>
-        <button
-          type="button"
-          onClick={() => {
-            setAuthStatus('checking')
-            void verifySession()
-          }}
-        >
-          Try again
-        </button>
-      </main>
-    )
+  const protectedProps = {
+    status: authStatus,
+    onRetry: () => {
+      setAuthStatus('checking')
+      void verifySession()
+    },
+    errorMessage: authError,
   }
-
-  if (authStatus === 'authenticated' && !isProtectedPath) return <LoadingState />
-  if (!isProtectedPath) {
-    return (
-      <>
-        {logoutError && <p role="alert">{logoutError}</p>}
-        <AuthPage />
-      </>
-    )
-  }
-
-  const subpageTitles = {
-    '/skills': 'Skills',
-    '/projects': 'Projects',
-    '/experience': 'Experience',
-    '/certifications': 'Certifications',
-    '/resume': 'Resume',
-    '/contact': 'Contact',
-  }
-
   return (
-    <ProtectedRoute
-      authenticated={authStatus === 'authenticated'}
-      navigate={navigate}
-    >
-      <PublicLayout onLogout={logout} subpage={Boolean(subpageTitles[path])}>
-        {subpageTitles[path] ? (
-          <PortfolioSubpage title={subpageTitles[path]} />
-        ) : (
-          <PortfolioHome />
+    <Routes>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route
+        path="/auth"
+        element={(
+          <LoginRoute
+            status={authStatus}
+            error={authError}
+            logoutError={logoutError}
+            onRetry={protectedProps.onRetry}
+          />
         )}
-      </PublicLayout>
-    </ProtectedRoute>
+      />
+      <Route path="/signup" element={<LoginRoute status={authStatus} error={authError} onRetry={protectedProps.onRetry} />} />
+      <Route path="/forgot-password" element={<LoginRoute status={authStatus} error={authError} onRetry={protectedProps.onRetry} />} />
+      <Route path="/reset-password/:token" element={<LoginRoute status={authStatus} error={authError} onRetry={protectedProps.onRetry} />} />
+      <Route
+        element={
+          <ProtectedRoute {...protectedProps} redirectTo="/auth" />
+        }
+      >
+        <Route
+          path="/dashboard"
+          element={(
+            <PublicLayout onLogout={logout}>
+              <PortfolioHome />
+            </PublicLayout>
+          )}
+        />
+        <Route
+          path="/portfolio"
+          element={(
+            <PublicLayout onLogout={logout}>
+              <PortfolioHome />
+            </PublicLayout>
+          )}
+        />
+        <Route
+          path="/projects/:projectId"
+          element={(
+            <PublicLayout onLogout={logout} subpage>
+              <PortfolioSubpage title="Projects" />
+            </PublicLayout>
+          )}
+        />
+        <Route
+          path="/certificates/manage"
+          element={(
+            <PublicLayout onLogout={logout} subpage animatedBackground>
+              <CertificatesAdminPage />
+            </PublicLayout>
+          )}
+        />
+        {[
+          ['skills', 'Skills'],
+          ['projects', 'Projects'],
+          ['experience', 'Experience'],
+          ['about', 'About'],
+          ['education', 'Education'],
+          ['certifications', 'Certifications'],
+          ['contact', 'Contact'],
+          ['resume', 'Resume'],
+        ].map(([path, title]) => (
+          <Route
+            key={path}
+            path={`/${path}`}
+            element={(
+              <PublicLayout
+                onLogout={logout}
+                subpage
+                animatedBackground={
+                  path === 'experience' ||
+                  path === 'about' ||
+                  path === 'resume' ||
+                  path === 'certifications'
+                }
+                imageBackground={path === 'experience'}
+              >
+                {path === 'resume'
+                  ? <ResumePage />
+                  : path === 'certifications'
+                    ? <CertificatesPage />
+                    : <PortfolioSubpage title={title} />}
+              </PublicLayout>
+            )}
+          />
+        ))}
+      </Route>
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   )
 }
 

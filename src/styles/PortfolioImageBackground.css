@@ -1,0 +1,30 @@
+.portfolio-page.image-background::before {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background-image: url('/images/experience-projects-light-background.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.portfolio-page.image-background::after {
+  display: none;
+}
+
+.portfolio-page.image-background[data-theme='dark']::before {
+  background-image: none;
+  opacity: 0;
+}
+
+
+@media (max-width: 760px) {
+  .portfolio-page.image-background::before {
+    background-position: center top;
+  }
+}

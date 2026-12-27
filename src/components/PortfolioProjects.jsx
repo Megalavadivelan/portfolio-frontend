@@ -1,10 +1,41 @@
-import { projects } from '../data/projects.data'
+import { useEffect } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import useProjects from './useProjects'
+import ProjectCard from './ProjectCard'
+import ProjectDetails from './ProjectDetails'
 import ProjectsIllustration from './ProjectsIllustration'
 import '../styles/ProjectsPage.css'
 
-const EMPTY_PROJECT_SLOTS = 6
-
 function PortfolioProjects() {
+  const { projectId } = useParams()
+  const { projects, status, error, retry } = useProjects()
+  const selectedProject = projects.find((project) => project.id === projectId)
+
+  useEffect(() => {
+    document.title = selectedProject
+      ? `${selectedProject.title} · Megala V Portfolio`
+      : 'Projects · Megala V Portfolio'
+  }, [selectedProject])
+
+  if (projectId && status === 'success' && selectedProject) {
+    return (
+      <main className="projects-page" aria-label={`${selectedProject.title} project details`}>
+        <ProjectDetails project={selectedProject} />
+      </main>
+    )
+  }
+
+  if (projectId && status === 'success') {
+    return (
+      <main className="projects-page" aria-label="Project not found">
+        <div className="projects-message" role="status">
+          <p>This project could not be found.</p>
+          <Link to="/projects">Back to Projects</Link>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="projects-page" aria-label="Projects page">
       <section className="projects-hero" aria-labelledby="projects-title">
@@ -17,35 +48,21 @@ function PortfolioProjects() {
       </section>
 
       <section className="projects-content" aria-label="Project collection">
-        {projects.length > 0 ? (
+        {status === 'loading' ? (
+          <div className="projects-message" role="status">Loading projects…</div>
+        ) : status === 'error' ? (
+          <div className="projects-message projects-message-error" role="alert">
+            <p>Unable to load projects: {error}</p>
+            <button type="button" onClick={retry}>Try again</button>
+          </div>
+        ) : projects.length > 0 ? (
           <div className="projects-grid">
             {projects.map((project) => (
-              <article className="project-card" key={project.id}>
-                {project.image && <img src={project.image} alt="" />}
-                <span>{project.category}</span>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <ul>
-                  {project.techStack.map((technology) => <li key={technology}>{technology}</li>)}
-                </ul>
-                <div className="project-card-links">
-                  {project.githubUrl && <a href={project.githubUrl}>GitHub</a>}
-                  {project.liveUrl && <a href={project.liveUrl}>Live Demo ↗</a>}
-                </div>
-              </article>
+              <ProjectCard project={project} key={project.id} />
             ))}
           </div>
         ) : (
-          <div className="projects-grid projects-slot-grid" role="status">
-            {Array.from({ length: EMPTY_PROJECT_SLOTS }, (_, index) => (
-              <article className="project-slot-card" key={`project-slot-${index + 1}`}>
-                <span className="project-slot-plus" aria-hidden="true">+</span>
-                <h2>Project Slot — Coming Soon</h2>
-                <p>Empty space reserved for your upcoming project</p>
-                <button type="button" disabled>[ Add Project ]</button>
-              </article>
-            ))}
-          </div>
+          <div className="projects-message" role="status">No projects are available yet.</div>
         )}
       </section>
 
@@ -55,7 +72,7 @@ function PortfolioProjects() {
           <h2>More Projects?</h2>
           <p>Explore my GitHub for more open-source work and contributions!</p>
         </div>
-        <a href="https://github.com/Megalavadivelan" target="_blank" rel="noreferrer">
+        <a href="https://github.com/Megalavadivelan" target="_blank" rel="noopener noreferrer">
           <span aria-hidden="true">◉</span> Visit My GitHub <span aria-hidden="true">→</span>
         </a>
       </aside>

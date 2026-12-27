@@ -2,7 +2,7 @@ function AuthIllustration() {
   return (
     <section className="brand-panel" aria-labelledby="auth-heading">
       <div className="brand-mark">
-        <span className="brand-monogram">M</span>
+        <img className="brand-monogram" src="/images/mv-logo.png" alt="" aria-hidden="true" />
         <span>Megala&apos;s <b>Portfolio</b></span>
       </div>
 
@@ -29,7 +29,7 @@ function AuthIllustration() {
         </div>
         <div className="laptop">
           <div className="laptop-screen">
-            <span>M</span>
+            <img src="/images/mv-logo.png" alt="" aria-hidden="true" />
           </div>
           <div className="laptop-base" />
         </div>

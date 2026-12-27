@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import PortfolioHero from './PortfolioHero'
 import PortfolioOverview from './PortfolioOverview'
-import { AboutSection } from './PortfolioSections'
 
 function PortfolioHome() {
   useEffect(() => {
@@ -28,7 +27,6 @@ function PortfolioHome() {
           <article className="stat-card reveal"><span>◇</span><div><b>8.4</b><p>CGPA</p></div></article>
         </section>
         <PortfolioOverview />
-        <AboutSection />
       </main>
       <footer className="portfolio-footer">
         <p>© {new Date().getFullYear()} Megala V · Public Portfolio</p>

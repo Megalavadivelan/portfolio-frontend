@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import AuthCard from './AuthCard'
 import AuthIllustration from './AuthIllustration'
 import '../styles/AuthPage.css'
 
-function getInitialMode() {
-  const path = window.location.pathname
-  const params = new URLSearchParams(window.location.search)
+function getInitialMode(path, search) {
+  const params = new URLSearchParams(search)
 
   if (path === '/signup') return 'signup'
   if (path === '/forgot-password') return 'forgot'
@@ -13,17 +13,22 @@ function getInitialMode() {
   return 'signin'
 }
 
-function getResetToken() {
-  const pathMatch = window.location.pathname.match(/\/reset-password\/([^/]+)/)
-  return pathMatch?.[1] || new URLSearchParams(window.location.search).get('reset') || ''
+function getResetToken(path, search) {
+  const pathMatch = path.match(/\/reset-password\/([^/]+)/)
+  return pathMatch?.[1] || new URLSearchParams(search).get('reset') || ''
 }
 
-function AuthPage() {
+function AuthPage({ logoutError = '' }) {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [theme, setTheme] = useState(
     () => localStorage.getItem('portfolio-theme') || 'dark',
   )
-  const [mode, setMode] = useState(getInitialMode)
-  const resetToken = useMemo(getResetToken, [])
+  const mode = getInitialMode(location.pathname, location.search)
+  const resetToken = useMemo(
+    () => getResetToken(location.pathname, location.search),
+    [location.pathname, location.search],
+  )
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -31,8 +36,13 @@ function AuthPage() {
   }, [theme])
 
   const switchMode = (nextMode) => {
-    setMode(nextMode)
-    window.history.replaceState({}, '', '/auth')
+    if (nextMode === 'signup') {
+      navigate('/signup', { replace: true })
+    } else if (nextMode === 'forgot') {
+      navigate('/forgot-password', { replace: true })
+    } else {
+      navigate('/auth', { replace: true })
+    }
   }
 
   return (
@@ -55,6 +65,8 @@ function AuthPage() {
           switchMode={switchMode}
         />
       </section>
+
+      {logoutError && <p className="auth-notice" role="alert">{logoutError}</p>}
 
       <footer className="auth-footer">
         <span />

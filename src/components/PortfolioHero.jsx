@@ -1,4 +1,5 @@
 import profilePhoto from '../assets/photocoat.jpeg'
+import { Link } from 'react-router-dom'
 
 function PortfolioHero() {
   return (
@@ -11,7 +12,7 @@ function PortfolioHero() {
           Building innovative solutions with Code, Creativity and a passion for Technology.
         </p>
         <div className="hero-actions">
-          <a className="primary-action" href="/resume">View Resume <span>↓</span></a>
+          <Link className="primary-action" to="/resume">View Resume <span>↓</span></Link>
           <a className="secondary-action" href="/contact">Contact Me <span>✉</span></a>
         </div>
       </div>

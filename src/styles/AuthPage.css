@@ -119,12 +119,11 @@
 }
 .brand-mark b { color: var(--accent-2); }
 .brand-monogram {
-  color: var(--accent);
-  font-size: 38px;
-  line-height: 1;
-  font-weight: 800;
-  transform: skew(-13deg);
-  text-shadow: 10px 0 0 rgba(0, 198, 255, .45);
+  display: block;
+  width: 54px;
+  height: 36px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .brand-copy { margin-top: clamp(86px, 13vh, 138px); }
@@ -258,12 +257,10 @@
   background: linear-gradient(145deg, #101f55, #08132f);
   box-shadow: 0 15px 35px rgba(7, 25, 81, .45);
 }
-.laptop-screen span {
-  color: #1688ff;
-  font-size: 46px;
-  font-weight: 800;
-  font-style: italic;
-  text-shadow: 12px 0 0 rgba(0, 203, 255, .32);
+.laptop-screen img {
+  width: 88px;
+  height: 46px;
+  object-fit: contain;
 }
 .laptop-base {
   position: absolute;
@@ -467,7 +464,7 @@
   }
   .brand-panel { min-height: auto; }
   .brand-mark { font-size: 18px; }
-  .brand-monogram { font-size: 32px; }
+  .brand-monogram { width: 46px; height: 30px; }
   .brand-copy { margin-top: 54px; text-align: center; }
   .brand-copy h1 { font-size: clamp(38px, 11vw, 56px); }
   .brand-copy p { font-size: 15px; }

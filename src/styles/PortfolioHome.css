@@ -33,6 +33,32 @@
     var(--bg);
 }
 
+.portfolio-page.animated-subpage-background {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(62, 204, 236, .17), transparent 25%),
+    radial-gradient(circle at 8% 42%, rgba(87, 132, 255, .12), transparent 28%),
+    var(--bg);
+  background-size: 110% 110%, 120% 120%, auto;
+  animation: subpageBackgroundShift 14s ease-in-out infinite alternate;
+}
+
+.portfolio-page[data-theme='dark'].animated-subpage-background {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(62, 204, 236, .12), transparent 25%),
+    radial-gradient(circle at 8% 42%, rgba(87, 132, 255, .14), transparent 28%),
+    var(--bg);
+  background-size: 110% 110%, 120% 120%, auto;
+}
+
+@keyframes subpageBackgroundShift {
+  from {
+    background-position: 0% 0%, 100% 100%, 0 0;
+  }
+  to {
+    background-position: 100% 30%, 0% 70%, 0 0;
+  }
+}
+
 html[data-theme-transition] .portfolio-page,
 html[data-theme-transition] .portfolio-page * {
   transition: none !important;
@@ -105,6 +131,28 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
   padding-top: 58px;
 }
 
+.session-message {
+  width: min(32rem, calc(100% - 2rem));
+  margin: 2rem auto;
+  padding: 2rem;
+  color: #10274b;
+  text-align: center;
+}
+.session-error {
+  border: 1px solid rgba(68, 143, 226, .24);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .86);
+}
+.session-message button {
+  margin-top: 1rem;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #0878ff;
+  color: #fff;
+  cursor: pointer;
+}
+
 .subpage {
   min-height: 100svh;
 }
@@ -145,10 +193,11 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
 }
 .portfolio-logo b { color: var(--blue); }
 .portfolio-logo-mark {
-  color: var(--blue);
-  font-size: 27px;
-  transform: skew(-12deg);
-  text-shadow: 7px 0 0 rgba(20, 196, 221, .45);
+  display: block;
+  width: 38px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .portfolio-navbar nav {
@@ -557,6 +606,87 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
 }
 .overview-dots i:first-child { width: 13px; border-radius: 99px; background: var(--blue); }
 
+.overview-card.overview-projects {
+  height: auto;
+  min-height: 200px;
+  overflow: visible;
+}
+.overview-project-list {
+  margin-top: 13px;
+  display: grid;
+  gap: 8px;
+}
+.overview-project-list .project-card-compact {
+  min-width: 0;
+  min-height: 70px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(22, 136, 255, .045);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.overview-project-list .project-card-compact:hover {
+  transform: translateY(-1px);
+  border-color: rgba(18, 144, 255, .4);
+}
+.project-card-compact > img {
+  width: 66px;
+  height: 54px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.project-card-compact-content {
+  min-width: 0;
+  flex: 1;
+}
+.project-card-compact-content h3 {
+  margin: 0 0 5px;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-card-compact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.project-card-compact-actions a {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.overview-project-message {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.overview-project-message button {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .portfolio-section.about-section { margin-top: 110px; }
 
 .portfolio-section {
@@ -589,7 +719,6 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
 }
 
 .about-card,
-.resume-card,
 .contact-card {
   border: 1px solid var(--border);
   border-radius: 28px;
@@ -1015,8 +1144,7 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
   gap: 8px;
   margin-top: 17px;
 }
-.project-links button,
-.resume-card button {
+.project-links button {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: transparent;
@@ -1024,8 +1152,7 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
   padding: 8px 10px;
   font-size: 10px;
 }
-.project-links button:disabled,
-.resume-card button:disabled { cursor: not-allowed; opacity: .72; }
+.project-links button:disabled { cursor: not-allowed; opacity: .72; }
 
 .timeline,
 .certification-grid {
@@ -1052,24 +1179,6 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
 }
 .placeholder-card h3 { margin: 0; font-size: 18px; }
 .placeholder-card p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
-
-.resume-section { padding-bottom: 40px; }
-.resume-card {
-  padding: 38px 42px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-}
-.resume-card > div > span { color: var(--blue); font-size: 12px; font-weight: 800; text-transform: uppercase; }
-.resume-card h2 { margin: 7px 0 7px; font-size: 30px; }
-.resume-card p { margin: 0; color: var(--muted); font-size: 13px; }
-.resume-card button {
-  padding: 13px 18px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
 
 .contact-section { padding-top: 40px; }
 .contact-card {
@@ -1135,6 +1244,12 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
   50% { transform: scale(1.05); opacity: 1; }
 }
 @keyframes rotateRing { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-page.animated-subpage-background {
+    animation: none;
+  }
+}
 
 @media (max-width: 1050px) {
   .portfolio-navbar nav a { padding: 8px 6px; font-size: 11px; }
@@ -1221,7 +1336,7 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
   .overview-card { min-height: 190px; }
   .portfolio-section.about-section { margin-top: 70px; }
   .section-heading h2 { font-size: 38px; }
-  .about-card, .resume-card, .contact-card { padding: 26px; }
+  .about-card, .contact-card { padding: 26px; }
   .about-card { gap: 28px; }
   .about-card h2 { font-size: 40px; letter-spacing: -2px; }
   .about-copy p { font-size: 15px; line-height: 1.68; }
@@ -1238,8 +1353,6 @@ html[data-theme-transition='to-light']::view-transition-new(root) {
   .skill-card { padding: 19px 12px; }
   .project-card { grid-template-columns: 1fr; }
   .project-preview { min-height: 180px; }
-  .resume-card { align-items: flex-start; flex-direction: column; }
-  .resume-card h2 { font-size: 26px; }
   .contact-card h2 { font-size: 30px; }
   .portfolio-footer { flex-direction: column; gap: 10px; text-align: center; }
 }
