@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getCertificateFileUrl, getCertificates } from '../api/certificates'
 import './CertificatesPage.css'
 
@@ -42,6 +42,9 @@ function CertificatesPage() {
   const [error, setError] = useState('')
   const [retryKey, setRetryKey] = useState(0)
   const [selectedCertificate, setSelectedCertificate] = useState(null)
+  const [isClosing, setIsClosing] = useState(false)
+  const gridRef = useRef(null)
+  const closeTimerRef = useRef(null)
 
   useEffect(() => {
     document.title = 'Certificates · Megala V Portfolio'
@@ -63,9 +66,46 @@ function CertificatesPage() {
   }, [retryKey])
 
   useEffect(() => {
+    if (status !== 'success') return undefined
+    const cards = gridRef.current?.querySelectorAll('.certificate-card') ?? []
+    if (cards.length === 0) return undefined
+
+    if (
+      !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      cards.forEach((card) => card.classList.add('is-visible'))
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.15 },
+    )
+    cards.forEach((card) => observer.observe(card))
+    return () => observer.disconnect()
+  }, [certificates, status])
+
+  const closeCertificate = useCallback(() => {
+    if (!selectedCertificate || isClosing) return
+    setIsClosing(true)
+    closeTimerRef.current = window.setTimeout(() => {
+      setSelectedCertificate(null)
+      setIsClosing(false)
+      closeTimerRef.current = null
+    }, 180)
+  }, [isClosing, selectedCertificate])
+
+  useEffect(() => {
     if (!selectedCertificate) return undefined
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setSelectedCertificate(null)
+      if (event.key === 'Escape') closeCertificate()
     }
     document.addEventListener('keydown', closeOnEscape)
     document.body.style.overflow = 'hidden'
@@ -73,7 +113,11 @@ function CertificatesPage() {
       document.removeEventListener('keydown', closeOnEscape)
       document.body.style.overflow = ''
     }
-  }, [selectedCertificate])
+  }, [closeCertificate, selectedCertificate])
+
+  useEffect(() => () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current)
+  }, [])
 
   const retry = useCallback(() => {
     setStatus('loading')
@@ -114,12 +158,12 @@ function CertificatesPage() {
         ) : certificates.length === 0 ? (
           <div className="certificates-message" role="status">No certificates are available yet.</div>
         ) : (
-          <div className="certificates-grid">
+          <div className="certificates-grid" ref={gridRef}>
             {certificates.map((certificate, index) => (
               <article
                 className="certificate-card"
                 key={certificate.id}
-                style={{ '--certificate-delay': `${index * 70}ms` }}
+                style={{ '--certificate-delay': `${index * 80}ms` }}
               >
                 <div className="certificate-card-preview">
                   <CertificatePreview certificate={certificate} compact />
@@ -135,7 +179,13 @@ function CertificatesPage() {
                       <time dateTime={certificate.issueDate}>{formatIssueDate(certificate.issueDate)}</time>
                     )}
                   </div>
-                  <button type="button" onClick={() => setSelectedCertificate(certificate)}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsClosing(false)
+                      setSelectedCertificate(certificate)
+                    }}
+                  >
                     <span aria-hidden="true">◎</span> View Certificate <span aria-hidden="true">↗</span>
                   </button>
                 </div>
@@ -154,10 +204,10 @@ function CertificatesPage() {
 
       {selectedCertificate && (
         <div
-          className="certificate-modal-backdrop"
+          className={`certificate-modal-backdrop${isClosing ? ' is-closing' : ''}`}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedCertificate(null)
+            if (event.target === event.currentTarget) closeCertificate()
           }}
         >
           <section
@@ -171,7 +221,7 @@ function CertificatesPage() {
                 <span>{selectedCertificate.issuingOrganization}</span>
                 <h2 id="certificate-modal-title">{selectedCertificate.title}</h2>
               </div>
-              <button type="button" onClick={() => setSelectedCertificate(null)} aria-label="Close certificate preview">
+              <button type="button" onClick={closeCertificate} aria-label="Close certificate preview">
                 ×
               </button>
             </header>

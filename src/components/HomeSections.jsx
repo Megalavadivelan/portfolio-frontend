@@ -1,7 +1,45 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { getCertificateFileUrl } from '../api/certificates'
 import useExperiences from './useExperiences'
 import './HomeSections.css'
+
+function useScrollReveal(containerRef, readyKey) {
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return undefined
+
+    const elements = [
+      ...(container.matches('.reveal-on-scroll') ? [container] : []),
+      ...container.querySelectorAll('.reveal-on-scroll'),
+    ]
+    if (elements.length === 0) return undefined
+
+    if (
+      !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      elements.forEach((element) => element.classList.add('is-visible'))
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.15 },
+    )
+
+    elements.forEach((element) => {
+      if (!element.classList.contains('is-visible')) observer.observe(element)
+    })
+    return () => observer.disconnect()
+  }, [containerRef, readyKey])
+}
 
 function CertificatePreview({ certificate }) {
   const url = getCertificateFileUrl(certificate)
@@ -25,9 +63,16 @@ function CertificatePreview({ certificate }) {
 }
 
 function HomeCertificates({ certificates, status, error, retry }) {
+  const sectionRef = useRef(null)
+  useScrollReveal(sectionRef, status)
+
   return (
-    <section className="home-section home-certificates-section" aria-labelledby="home-certificates-title">
-      <div className="home-section-heading">
+    <section
+      ref={sectionRef}
+      className="home-section home-certificates-section"
+      aria-labelledby="home-certificates-title"
+    >
+      <div className="home-section-heading reveal-on-scroll">
         <div>
           <span>Learning milestones</span>
           <h2 id="home-certificates-title">My Certificates</h2>
@@ -44,8 +89,12 @@ function HomeCertificates({ certificates, status, error, retry }) {
         </div>
       ) : (
         <div className="home-certificate-grid">
-          {certificates.slice(0, 3).map((certificate) => (
-            <article className="home-certificate-card" key={certificate.id}>
+          {certificates.slice(0, 3).map((certificate, index) => (
+            <article
+              className="home-certificate-card reveal-on-scroll"
+              key={certificate.id}
+              style={{ '--reveal-delay': `${index * 100}ms` }}
+            >
               <div className="home-certificate-preview">
                 <CertificatePreview certificate={certificate} />
               </div>
@@ -63,10 +112,16 @@ function HomeCertificates({ certificates, status, error, retry }) {
 
 function HomeExperience() {
   const { experiences, status, error, retry } = useExperiences()
+  const sectionRef = useRef(null)
+  useScrollReveal(sectionRef, status)
 
   return (
-    <section className="home-section home-experience-section" aria-labelledby="home-experience-title">
-      <div className="home-section-heading">
+    <section
+      ref={sectionRef}
+      className="home-section home-experience-section"
+      aria-labelledby="home-experience-title"
+    >
+      <div className="home-section-heading reveal-on-scroll">
         <div>
           <span>My journey</span>
           <h2 id="home-experience-title">Experience</h2>
@@ -84,7 +139,11 @@ function HomeExperience() {
       ) : (
         <div className="home-experience-list">
           {experiences.slice(0, 3).map((experience, index) => (
-            <article key={experience._id || `${experience.role}-${experience.companyName}-${index}`}>
+            <article
+              className="reveal-on-scroll"
+              key={experience._id || `${experience.role}-${experience.companyName}-${index}`}
+              style={{ '--reveal-delay': `${index * 80}ms` }}
+            >
               <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
               <div>
                 <h3>{experience.role}</h3>
@@ -99,8 +158,15 @@ function HomeExperience() {
 }
 
 function HomeContactCTA() {
+  const sectionRef = useRef(null)
+  useScrollReveal(sectionRef, 'ready')
+
   return (
-    <section className="home-contact-cta" aria-labelledby="home-contact-title">
+    <section
+      ref={sectionRef}
+      className="home-contact-cta reveal-on-scroll"
+      aria-labelledby="home-contact-title"
+    >
       <div>
         <span>Let&apos;s work together</span>
         <h2 id="home-contact-title">Have a project in mind?</h2>
